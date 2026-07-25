@@ -4,6 +4,7 @@
 #include <linux/udp.h>
 #include <linux/gtp.h>
 
+#include <net/inet_dscp.h>
 #include <net/ip.h>
 #include <net/udp.h>
 #include <net/udp_tunnel.h>
@@ -996,7 +997,11 @@ static struct rtable *find_ip4_route(struct flowi4 *fl4,
     fl4->flowi4_oif = sk->sk_bound_dev_if;
     fl4->daddr = daddr;
     fl4->saddr = saddr;
+#ifdef flowi4_dscp
+    fl4->flowi4_dscp = inet_dsfield_to_dscp(RT_TOS(inet_sk(sk)->tos));
+#else
     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos);
+#endif
     fl4->flowi4_proto = sk->sk_protocol;
     return ip_route_output_key(sock_net(sk), fl4);
 }

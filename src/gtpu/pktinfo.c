@@ -2,6 +2,7 @@
 #include <linux/udp.h>
 #include <linux/skbuff.h>
 #include <linux/inetdevice.h>
+#include <net/inet_dscp.h>
 #include <net/ip.h>
 #include <net/icmp.h>
 #include <net/udp_tunnel.h>
@@ -74,7 +75,11 @@ struct rtable *ip4_find_route(struct sk_buff *skb, struct iphdr *iph,
     fl4->flowi4_oif = sk->sk_bound_dev_if;
     fl4->daddr = daddr;
     fl4->saddr = (saddr ? saddr : inet_sk(sk)->inet_saddr);
+#ifdef flowi4_dscp
+    fl4->flowi4_dscp = inet_dsfield_to_dscp(RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE));
+#else
     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE);
+#endif
     fl4->flowi4_proto = sk->sk_protocol;
 
     rt = ip_route_output_key(dev_net(gtp_dev), fl4);
@@ -136,7 +141,11 @@ struct rtable *ip4_find_route_simple(struct sk_buff *skb,
     fl4->flowi4_oif = sk->sk_bound_dev_if;
     fl4->daddr = daddr;
     fl4->saddr = (saddr ? saddr : inet_sk(sk)->inet_saddr);
+#ifdef flowi4_dscp
+    fl4->flowi4_dscp = inet_dsfield_to_dscp(RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE));
+#else
     fl4->flowi4_tos = RT_TOS(inet_sk(sk)->tos) | sock_flag(sk, SOCK_LOCALROUTE);
+#endif
     fl4->flowi4_proto = sk->sk_protocol;
 
     rt = ip_route_output_key(dev_net(gtp_dev), fl4);

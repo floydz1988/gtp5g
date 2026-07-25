@@ -3,6 +3,12 @@
 #include <linux/inet.h>
 #include <linux/string.h>
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7,0,0)
+typedef struct sockaddr_unsized gtp5g_sockaddr_t;
+#else
+typedef struct sockaddr gtp5g_sockaddr_t;
+#endif
+
 #include "dev.h"
 #include "link.h"
 #include "pdr.h"
@@ -151,7 +157,7 @@ int unix_sock_client_new(struct pdr *pdr)
         return err;
     }
 
-    err = (*psock)->ops->connect(*psock, (struct sockaddr *)addr,
+    err = (*psock)->ops->connect(*psock, (gtp5g_sockaddr_t *)addr,
             sizeof(addr->sun_family) + strlen(addr->sun_path), 0);
     if (err) {
         unix_sock_client_delete(pdr);
